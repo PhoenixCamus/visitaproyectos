@@ -1,0 +1,9 @@
+{
+  "name": "Ficha Campo Atrapanieblas - GDIPR0088",
+  "short_name": "Ficha Campo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#073763",
+  "theme_color": "#073763",
+  "lang": "es"
+}

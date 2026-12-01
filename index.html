@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#073763" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ficha Campo" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Ficha Campo Atrapanieblas | GDIPR0088</title>
+  <style>
+    :root {
+      --primary: #0b5394;
+      --primary-dark: #073763;
+      --accent: #00897b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --input-bg: #ffffff;
+      --ok: #15803d;
+      --tri-bg: #f0fdf4;
+      --tri-border: #86efac;
+      --info-bg: #eff6ff;
+      --info-border: #93c5fd;
+      --badge-bg: #e0f2fe;
+      --badge-text: #0369a1;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --sec-bg: #e2e8f0;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.amoled {
+      --primary: #38bdf8;
+      --primary-dark: #0c4a6e;
+      --accent: #14b8a6;
+      --bg: #000000;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --input-bg: #0b1120;
+      --ok: #4ade80;
+      --tri-bg: #052e16;
+      --tri-border: #22c55e;
+      --info-bg: #0c192c;
+      --info-border: #1d4ed8;
+      --badge-bg: #082f49;
+      --badge-text: #7dd3fc;
+      --danger: #fca5a5;
+      --danger-bg: #450a0a;
+      --sec-bg: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(102px + var(--safe-bottom));
+      line-height: 1.48;
+    }
+
+    /* Encabezado adaptable a Dynamic Island (iPhone) y barra de estado (Android) */
+    header {
+      background: linear-gradient(135deg, #073763, #0b5394);
+      color: #ffffff;
+      padding: calc(14px + var(--safe-top)) 16px 10px;
+    }
+
+    .dev-credit {
+      font-size: 11px;
+      color: #dbeafe;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .offline-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .offline-badge.ready {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .btn-theme {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-appearance: none;
+    }
+
+    /* SOLO la barra de progreso queda fija arriba */
+    .sticky-progress {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(7, 55, 99, 0.97);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      padding: 8px 16px 9px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.25);
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #4ade80;
+      transition: width 0.25s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 5px;
+      color: #e2e8f0;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 13px 16px;
+    }
+
+    .context-box {
+      background: var(--info-bg);
+      border: 1.5px solid var(--info-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 13px;
+      font-size: 13.5px;
+    }
+
+    .context-box strong {
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0 0 13px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      display: block;
+      margin-top: 2px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+      min-height: 46px;
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+    }
+
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 83, 148, 0.16);
+    }
+
+    .gps-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .gps-row input {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .btn-inline {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 46px;
+      -webkit-appearance: none;
+    }
+
+    .btn-maps {
+      background: #475569;
+    }
+
+    .gps-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      display: none;
+    }
+
+    .tri-box {
+      background: var(--tri-bg);
+      border: 1.5px solid var(--tri-border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+
+    .tri-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ok);
+    }
+
+    .backup-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-sec {
+      background: var(--sec-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 45px;
+      -webkit-appearance: none;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1.5px solid var(--border);
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      z-index: 70;
+    }
+
+    .btn-main {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      min-height: 46px;
+      -webkit-appearance: none;
+    }
+
+    .btn-share { background: #16a34a; }
+    .btn-copy  { background: #0284c7; }
+    .btn-txt   { background: #073763; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(82px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 120;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 200;
+      padding: calc(20px + var(--safe-top)) 14px calc(20px + var(--safe-bottom));
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 560px;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-card textarea {
+      min-height: 240px;
+      font-size: 14px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="dev-credit">
+    <span>Ing. Alfredo Guillermo Mendoza Condezo</span>
+    <span id="offlineBadge" class="offline-badge">Preparando offline...</span>
+  </div>
+  <div class="header-top">
+    <div>
+      <h1>Ficha Campo: Atrapanieblas</h1>
+      <div class="subtitle">GDIPR0088 (EIIN - GDI) • Carta N° 044-2026</div>
+    </div>
+    <button type="button" class="btn-theme" id="themeBtn" onclick="toggleTheme()">Oscuro</button>
+  </div>
+</header>
+
+<div class="sticky-progress">
+  <div class="progress-bar-wrap">
+    <div id="progressBar" class="progress-bar"></div>
+  </div>
+  <div class="progress-meta">
+    <span id="progressLabel">Cargando...</span>
+    <span id="lastSaved">Autoguardado activo</span>
+  </div>
+</div>
+
+<main>
+  <div class="context-box">
+    <strong>Referencia precargada (Exp. 130588 - 20/11/2026):</strong><br />
+    Propuesta piloto de <strong>Movimiento Peruanos Sin Agua (MPSA)</strong> para instalar <strong>100 a 200 atrapanieblas</strong> en Asoc. Pomacocha (VMT). Visita técnica al proyecto emblemático <em>"El Muro de la Amistad y la Esperanza"</em> (250 atrapanieblas, +1,200 familias).
+  </div>
+
+  <!-- 0. DATOS DE LA VISITA -->
+  <section class="card">
+    <h2 class="card-title">0. Datos de la Visita <span class="badge">7.1.1</span></h2>
+
+    <div class="field">
+      <label for="fecha">Fecha de visita</label>
+      <input type="date" id="fecha" data-track="1" />
+    </div>
+
+    <div class="field">
+      <label for="zona">Zona / Sector / Distrito</label>
+      <input type="text" id="zona" data-track="1" />
+    </div>
+
+    <div class="field">
+      <label for="gps">Coordenadas GPS y Altitud</label>
+      <div class="gps-row">
+        <input type="text" id="gps" data-track="1" placeholder="Lat, Lon, Altitud (m)" />
+        <button type="button" class="btn-inline" onclick="capturarGPS()">GPS</button>
+        <button type="button" class="btn-inline btn-maps" onclick="abrirMaps()">Mapas</button>
+      </div>
+      <div id="gpsNote" class="gps-note">
+        El GPS directo requiere abrir el enlace desde Netlify (HTTPS) en Safari o Brave/Chrome. Si no carga, usa <strong>Mapas</strong> para copiar tu punto.
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="entrevistado">Contacto en campo</label>
+      <input type="text" id="entrevistado" data-track="1" />
+    </div>
+  </section>
+
+  <!-- 1. DATOS TÉCNICOS -->
+  <section class="card">
+    <h2 class="card-title">1. Datos Técnicos y Operativos <span class="badge">Ruta 7.2</span></h2>
+
+    <div class="field">
+      <label for="donde_captan">¿En dónde captan el agua?
+        <span class="hint">Punto exacto, orientación al viento, topografía y acceso</span>
+      </label>
+      <textarea id="donde_captan" data-track="1" placeholder="Validar en campo ubicación exacta y acceso..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="captacion_volumen">¿Cuánta agua captan por día, mes y año?
+        <span class="hint">Litros o m³ por panel y total del sistema</span>
+      </label>
+      <textarea id="captacion_volumen" data-track="1" placeholder="Día: ... L | Mes: ... m³ | Año: ... m³"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="linea_base">¿Tienen medidores o registros históricos (línea base)?
+        <span class="hint">Clave para el Informe Anexo N° 03 / N° 04</span>
+      </label>
+      <textarea id="linea_base" data-track="1" placeholder="Sí/No, cómo miden y desde qué fecha..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="estacionalidad">¿Qué meses son estables y qué meses no tienen agua?
+        <span class="hint">Incluir cómo cubren el déficit en meses secos</span>
+      </label>
+      <textarea id="estacionalidad" data-track="1" placeholder="Meses estables: ... | Meses sin agua: ... | Plan B: ..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="infraestructura">Infraestructura instalada
+        <span class="hint">Tipo de malla, dimensiones, reservorios y tuberías</span>
+      </label>
+      <textarea id="infraestructura" data-track="1"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="distribucion">¿Cómo administran y distribuyen el agua?
+        <span class="hint">Comité, horarios, cuotas, reparto a familias</span>
+      </label>
+      <textarea id="distribucion" data-track="1" placeholder="Cómo se gestiona y reparte desde los tanques..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="usos">¿Qué usos le dan al agua y qué tratamiento aplican?
+        <span class="hint">Riego, consumo humano, lavado; filtración o desinfección</span>
+      </label>
+      <textarea id="usos" data-track="1" placeholder="Usos principales y si realizan cloración..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="calidad_agua">¿Tienen análisis de calidad de agua de laboratorio?
+        <span class="hint">Físico-químico y microbiológico (polvo, turbidez, bacterias - clave para SEDAPAL/DIGESA)</span>
+      </label>
+      <textarea id="calidad_agua" data-track="1" placeholder="Sí/No, qué laboratorio los hizo y resultados..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="vida_util_riesgos">Vida útil de mallas/estructuras y fallas frecuentes
+        <span class="hint">Daños por viento, sol, robos, vandalismo o falta de uso</span>
+      </label>
+      <textarea id="vida_util_riesgos" data-track="1" placeholder="Cuánto dura cada malla/poste y principales problemas reales..."></textarea>
+    </div>
+  </section>
+
+  <!-- 2. COSTOS Y TRI -->
+  <section class="card">
+    <h2 class="card-title">2. Costos y Viabilidad (TRI) <span class="badge">Anexo 02</span></h2>
+
+    <div class="field">
+      <label for="inversion_num">Inversión inicial estimada (S/)
+        <span class="hint">Costo por atrapanieblas o piloto completo (100–200 unidades)</span>
+      </label>
+      <input type="number" inputmode="decimal" id="inversion_num" data-track="1" placeholder="Ej. 150000" oninput="calcularTRI()" />
+    </div>
+
+    <div class="field">
+      <label for="beneficio_num">Ahorro / Beneficio anual neto (S/)
+        <span class="hint">Ej. ahorro en camiones cisterna menos mantenimiento</span>
+      </label>
+      <input type="number" inputmode="decimal" id="beneficio_num" data-track="1" placeholder="Ej. 80000" oninput="calcularTRI()" />
+    </div>
+
+    <div class="tri-box">
+      <strong>Cálculo TRI (Anexo N° 02 - Criterios 4.2 y 4.3):</strong><br />
+      <span class="tri-value" id="triResultado">Ingresa inversión y beneficio anual</span>
+      <div id="triPuntaje" class="hint" style="margin-top:4px;"></div>
+    </div>
+
+    <div class="field" style="margin-top:14px;">
+      <label for="mantenimiento_detalle">¿Cómo es el mantenimiento y cada cuánto se hace?
+        <span class="hint">Limpieza de mallas, tensores, reparaciones por viento</span>
+      </label>
+      <textarea id="mantenimiento_detalle" data-track="1" placeholder="Actividades y frecuencia..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="mantenimiento_costo">Costo de mantenimiento y quién lo asume
+        <span class="hint">Monto mensual/anual y responsable del pago</span>
+      </label>
+      <textarea id="mantenimiento_costo" data-track="1" placeholder="Costo en S/ y quién financia..."></textarea>
+    </div>
+  </section>
+
+  <!-- 3. ALIADOS, PILOTO Y TERRENO -->
+  <section class="card">
+    <h2 class="card-title">3. Aliados, Piloto y Terreno <span class="badge">7.7 / Anexo 02</span></h2>
+
+    <div class="field">
+      <label for="empresas_apoyo">Empresas e instituciones aliadas
+        <span class="hint">Precargado de Carta N° 044-2026 (validar aportes en campo)</span>
+      </label>
+      <textarea id="empresas_apoyo" data-track="1"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="convenio">Estado de convenio / propuesta con SEDAPAL</label>
+      <textarea id="convenio" data-track="1"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="aporte_sedapal">¿Qué aporte exacto esperan de SEDAPAL en el piloto?
+        <span class="hint">Financiamiento, materiales, mano de obra, análisis o solo validación (Punto 7.7.b)</span>
+      </label>
+      <textarea id="aporte_sedapal" data-track="1" placeholder="Qué pone MPSA y qué piden que ponga SEDAPAL..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="terreno_permisos">Terreno y permisos en Asoc. Pomacocha (VMT)
+        <span class="hint">¿El terreno está libre/saneado? ¿Tienen autorización municipal o comunal?</span>
+      </label>
+      <textarea id="terreno_permisos" data-track="1" placeholder="Situación legal/física del terreno para los 100-200 atrapanieblas..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="impacto_social">Impacto social y ambiental
+        <span class="hint">Familias beneficiadas (validar cifra) y aportes ambientales</span>
+      </label>
+      <textarea id="impacto_social" data-track="1"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="ruta_gdipr">Ruta sugerida según GDIPR0088 (7.2.2)</label>
+      <select id="ruta_gdipr" data-track="1">
+        <option value="Validación tecnológica mediante prueba piloto">Validación tecnológica mediante prueba piloto</option>
+        <option value="Investigación Aplicada">Investigación Aplicada</option>
+        <option value="Desarrollo de nueva solución (Lean Startup / Design Thinking)">Desarrollo de nueva solución (PMV / Prototipo)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="observaciones">Observaciones adicionales / Acuerdos</label>
+      <textarea id="observaciones" data-track="1" placeholder="Apuntes libres, acuerdos, próximos pasos..."></textarea>
+    </div>
+  </section>
+
+  <!-- 4. RESPALDO -->
+  <section class="card">
+    <h2 class="card-title">4. Respaldo en el Celular</h2>
+    <p class="hint" style="margin-top:0;">
+      Todo se autoguarda en la memoria del navegador (localStorage + IndexedDB). Usa estos botones si deseas guardar una copia física extra.
+    </p>
+    <div class="backup-tools">
+      <button type="button" class="btn-sec" onclick="descargarJSON()">Guardar .JSON</button>
+      <button type="button" class="btn-sec" onclick="document.getElementById('importFile').click()">Cargar .JSON</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="cargarJSON(event)" />
+    <button type="button" class="btn-sec" style="width:100%; margin-top:8px;" onclick="abrirModalTexto()">Ver reporte completo en pantalla</button>
+    <button type="button" class="btn-sec btn-danger" onclick="restaurarPrecarga()">Restaurar datos de Carta N° 044-2026</button>
+  </section>
+</main>
+
+<div class="bottom-bar">
+  <button type="button" class="btn-main btn-share" onclick="compartirNativo()">Compartir</button>
+  <button type="button" class="btn-main btn-copy" onclick="copiarResumen()">Copiar</button>
+  <button type="button" class="btn-main btn-txt" onclick="descargarTXT()">Guardar .TXT</button>
+</div>
+
+<div id="toast" class="toast">Listo</div>
+
+<div id="textModal" class="modal-bg" onclick="if(event.target===this) cerrarModalTexto()">
+  <div class="modal-card">
+    <strong style="font-size:15px;">Reporte listo para copiar</strong>
+    <textarea id="modalTextarea" readonly></textarea>
+    <div class="backup-tools">
+      <button type="button" class="btn-sec" onclick="seleccionarModal()">Seleccionar todo</button>
+      <button type="button" class="btn-sec" onclick="cerrarModalTexto()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "ficha_atrapanieblas_pwa_v1";
+  const DB_NAME = "FichaAtrapanieblasPWADB";
+  const STORE_NAME = "borradores";
+
+  const DEFAULTS = {
+    fecha: "2026-12-02",
+    zona: "El Muro de la Amistad y la Esperanza (La Molina - VMT) / Propuesta: Asoc. Pomacocha (VMT)",
+    gps: "",
+    entrevistado: "Abel Cruz (Presidente Fundador MPSA) - +51 999511031 / lossinagua@yahoo.es",
+    donde_captan: "",
+    captacion_volumen: "",
+    linea_base: "",
+    estacionalidad: "",
+    infraestructura: "Según Carta 044-2026: 250 atrapanieblas instalados en sitio emblemático (propuesta piloto: 100 a 200 en VMT). [Validar tipo de malla, m² y tanques en campo]",
+    distribucion: "",
+    usos: "",
+    calidad_agua: "",
+    vida_util_riesgos: "",
+    inversion_num: "",
+    beneficio_num: "",
+    mantenimiento_detalle: "",
+    mantenimiento_costo: "",
+    empresas_apoyo: "LG, Colegio Markham, Colegio Franklin Delano Roosevelt, Camarose, Andenkraft, Xylem, entre otras.",
+    convenio: "Movimiento Peruanos Sin Agua (MPSA) presentó Carta N° 044-2026 (Exp. 130588 - 20/11/2026) proponiendo proyecto piloto conjunto con SEDAPAL (aplica 7.7.b / 7.4.1).",
+    aporte_sedapal: "",
+    terreno_permisos: "",
+    impacto_social: "Según Carta: +1,200 familias beneficiadas en sitio emblemático (+5,550 atrapanieblas instalados a nivel nacional/regional). [Validar en campo]",
+    ruta_gdipr: "Validación tecnológica mediante prueba piloto",
+    observaciones: ""
+  };
+
+  const FIELD_IDS = Object.keys(DEFAULTS);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle("amoled");
+    document.getElementById("themeBtn").textContent = isDark ? "Claro" : "Oscuro";
+    try { localStorage.setItem("pwa_theme_dark", isDark ? "1" : "0"); } catch (e) {}
+  }
+
+  function openDB(cb) {
+    if (!window.indexedDB) return cb(null);
+    try {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = e => cb(e.target.result);
+      req.onerror = () => cb(null);
+    } catch { cb(null); }
+  }
+
+  function getFormData() {
+    const data = {};
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      data[id] = el ? el.value : "";
+    });
+    data._updatedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return data;
+  }
+
+  function applyFormData(data) {
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && data[id] !== undefined) el.value = data[id];
+    });
+    calcularTRI();
+    actualizarProgreso();
+  }
+
+  function guardarDatos() {
+    const data = getFormData();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+    openDB(db => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(data, STORAGE_KEY);
+      } catch (e) {}
+    });
+    document.getElementById("lastSaved").textContent = "Guardado " + data._updatedAt;
+    actualizarProgreso();
+  }
+
+  function cargarDatosIniciales() {
+    try {
+      if (localStorage.getItem("pwa_theme_dark") === "1") {
+        document.body.classList.add("amoled");
+        document.getElementById("themeBtn").textContent = "Claro";
+      }
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        applyFormData(JSON.parse(raw));
+        return;
+      }
+    } catch (e) {}
+
+    openDB(db => {
+      if (db) {
+        try {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).get(STORAGE_KEY);
+          req.onsuccess = () => {
+            if (req.result) applyFormData(req.result);
+            else applyFormData(DEFAULTS);
+          };
+          req.onerror = () => applyFormData(DEFAULTS);
+          return;
+        } catch (e) {}
+      }
+      applyFormData(DEFAULTS);
+    });
+  }
+
+  function actualizarProgreso() {
+    const tracked = document.querySelectorAll('[data-track="1"]');
+    let filled = 0;
+    tracked.forEach(el => { if (el.value && el.value.trim() !== "") filled++; });
+    const pct = Math.round((filled / tracked.length) * 100);
+    document.getElementById("progressBar").style.width = pct + "%";
+    document.getElementById("progressLabel").textContent = `${filled} de ${tracked.length} campos (${pct}%)`;
+  }
+
+  function calcularTRI() {
+    const inv = parseFloat(document.getElementById("inversion_num").value);
+    const ben = parseFloat(document.getElementById("beneficio_num").value);
+    const resEl = document.getElementById("triResultado");
+    const ptsEl = document.getElementById("triPuntaje");
+
+    if (!inv || !ben || ben <= 0) {
+      resEl.textContent = "Ingresa inversión y beneficio anual";
+      ptsEl.textContent = "";
+      return;
+    }
+
+    const tri = inv / ben;
+    resEl.textContent = `TRI = ${tri.toFixed(2)} años`;
+    const ptsTri = tri <= 2 ? 3 : tri <= 3 ? 2 : tri <= 4 ? 1 : 0;
+    const ptsBen = ben >= 500000 ? 3 : ben >= 100000 ? 2 : ben >= 50000 ? 1 : 0;
+    ptsEl.textContent = `Anexo 02 -> Criterio 4.2 (TRI): ${ptsTri}/3 pts | Criterio 4.3 (Beneficio): ${ptsBen}/3 pts`;
+  }
+
+  function esContextoSeguro() {
+    return window.isSecureContext && (location.protocol === "https:" || location.hostname === "localhost");
+  }
+
+  function capturarGPS() {
+    if (!esContextoSeguro()) {
+      document.getElementById("gpsNote").style.display = "block";
+      showToast("Abre desde el enlace de Netlify (HTTPS) para usar GPS.");
+      return;
+    }
+    if (!navigator.geolocation) {
+      showToast("GPS no disponible");
+      return;
+    }
+    showToast("Obteniendo GPS...");
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lon = pos.coords.longitude.toFixed(6);
+        const alt = pos.coords.altitude !== null ? ` | Alt: ${Math.round(pos.coords.altitude)} m` : "";
+        document.getElementById("gps").value = `${lat}, ${lon}${alt}`;
+        guardarDatos();
+        showToast("GPS capturado");
+      },
+      () => {
+        document.getElementById("gpsNote").style.display = "block";
+        showToast("Activa permiso de ubicación en el navegador");
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  }
+
+  function abrirMaps() {
+    if (isIOS) {
+      window.location.href = "https://maps.apple.com/?q=Villa+Maria+del+Triunfo+Lima";
+    } else {
+      window.open("https://maps.google.com/?q=Villa+Maria+del+Triunfo+Lima", "_blank");
+    }
+  }
+
+  function construirTextoReporte() {
+    const d = getFormData();
+    const inv = parseFloat(d.inversion_num);
+    const ben = parseFloat(d.beneficio_num);
+    const triTxt = (inv && ben > 0) ? `${(inv / ben).toFixed(2)} años` : "Por definir";
+
+    return [
+      "FICHA DE VISITA DE CAMPO - PROYECTO ATRAPANIEBLAS (MPSA)",
+      "Ref: Carta N° 044-2026 (Exp. 130588) | Procedimiento GDIPR0088 (EIIN - GDI)",
+      "==========================================================================",
+      `Fecha: ${d.fecha || "-"}`,
+      `Zona / Sector: ${d.zona || "-"}`,
+      `Coordenadas GPS / Altitud: ${d.gps || "-"}`,
+      `Contacto en campo: ${d.entrevistado || "-"}`,
+      "",
+      "1. DATOS TÉCNICOS Y OPERATIVOS (RUTA 7.2)",
+      `- Ubicación de captación: ${d.donde_captan || "-"}`,
+      `- Volumen captado (día / mes / año): ${d.captacion_volumen || "-"}`,
+      `- Medidores / Línea base: ${d.linea_base || "-"}`,
+      `- Estacionalidad (meses estables vs. sin agua): ${d.estacionalidad || "-"}`,
+      `- Infraestructura instalada: ${d.infraestructura || "-"}`,
+      `- Administración y distribución: ${d.distribucion || "-"}`,
+      `- Usos del agua y tratamiento: ${d.usos || "-"}`,
+      `- Análisis de calidad de agua (laboratorio): ${d.calidad_agua || "-"}`,
+      `- Vida útil y fallas frecuentes / riesgos: ${d.vida_util_riesgos || "-"}`,
+      "",
+      "2. COSTOS Y VIABILIDAD ECONÓMICA (ANEXO N° 02)",
+      `- Inversión inicial estimada (S/): ${d.inversion_num || "-"}`,
+      `- Ahorro / Beneficio anual neto (S/): ${d.beneficio_num || "-"}`,
+      `- TRI estimado: ${triTxt}`,
+      `- Mantenimiento y frecuencia: ${d.mantenimiento_detalle || "-"}`,
+      `- Costo de mantenimiento y responsable: ${d.mantenimiento_costo || "-"}`,
+      "",
+      "3. ALIADOS, PILOTO Y TERRENO (7.7 / ANEXO N° 02)",
+      `- Empresas / Instituciones aliadas: ${d.empresas_apoyo || "-"}`,
+      `- Convenio / Propuesta con SEDAPAL: ${d.convenio || "-"}`,
+      `- Aporte esperado de SEDAPAL en el piloto: ${d.aporte_sedapal || "-"}`,
+      `- Terreno y permisos (Asoc. Pomacocha - VMT): ${d.terreno_permisos || "-"}`,
+      `- Impacto social y ambiental: ${d.impacto_social || "-"}`,
+      "",
+      "4. CLASIFICACIÓN PRELIMINAR Y OBSERVACIONES",
+      `- Ruta sugerida GDIPR0088: ${d.ruta_gdipr || "-"}`,
+      `- Observaciones: ${d.observaciones || "-"}`
+    ].join("\n");
+  }
+
+  function compartirNativo() {
+    const texto = construirTextoReporte();
+    if (navigator.share) {
+      navigator.share({ title: "Ficha Campo Atrapanieblas", text: texto }).catch(() => {});
+    } else {
+      copiarResumen();
+    }
+  }
+
+  function copiarResumen() {
+    const texto = construirTextoReporte();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto)
+        .then(() => showToast("Copiado al portapapeles"))
+        .catch(() => fallbackCopy(texto));
+    } else {
+      fallbackCopy(texto);
+    }
+  }
+
+  function fallbackCopy(texto) {
+    const ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, texto.length);
+    try {
+      const ok = document.execCommand("copy");
+      if (ok) showToast("Copiado");
+      else abrirModalTexto();
+    } catch { abrirModalTexto(); }
+    document.body.removeChild(ta);
+  }
+
+  function descargarArchivo(contenido, nombre, tipo) {
+    const blob = new Blob([contenido], { type: tipo });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function descargarTXT() {
+    const fecha = document.getElementById("fecha").value || "campo";
+    descargarArchivo(construirTextoReporte(), `Visita_Atrapanieblas_MPSA_${fecha}.txt`, "text/plain;charset=utf-8");
+    showToast("Reporte .TXT guardado");
+  }
+
+  function descargarJSON() {
+    const fecha = document.getElementById("fecha").value || "campo";
+    descargarArchivo(JSON.stringify(getFormData(), null, 2), `Respaldo_Atrapanieblas_${fecha}.json`, "application/json");
+    showToast("Respaldo .JSON guardado");
+  }
+
+  function cargarJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        applyFormData(JSON.parse(e.target.result));
+        guardarDatos();
+        showToast("Respaldo cargado");
+      } catch { showToast("Archivo JSON inválido"); }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+  function abrirModalTexto() {
+    document.getElementById("modalTextarea").value = construirTextoReporte();
+    document.getElementById("textModal").classList.add("open");
+  }
+
+  function cerrarModalTexto() {
+    document.getElementById("textModal").classList.remove("open");
+  }
+
+  function seleccionarModal() {
+    const ta = document.getElementById("modalTextarea");
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    showToast("Texto seleccionado: toca Copiar");
+  }
+
+  function restaurarPrecarga() {
+    if (!confirm("¿Restaurar los datos precargados de la Carta N° 044-2026?")) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    openDB(db => {
+      if (!db) return;
+      try { db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).delete(STORAGE_KEY); } catch (e) {}
+    });
+    applyFormData(DEFAULTS);
+    guardarDatos();
+    showToast("Datos de carta restaurados");
+  }
+
+  /* Registro de Service Worker para modo 100% OFFLINE en Netlify */
+  function registrarOffline() {
+    const badge = document.getElementById("offlineBadge");
+    if (!esContextoSeguro() || !("serviceWorker" in navigator)) {
+      badge.textContent = "Solo local";
+      return;
+    }
+    navigator.serviceWorker.register("./sw.js").then(() => {
+      return navigator.serviceWorker.ready;
+    }).then(() => {
+      badge.textContent = "Listo Offline";
+      badge.classList.add("ready");
+    }).catch(() => {
+      badge.textContent = "Sin caché SW";
+    });
+  }
+
+  FIELD_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", guardarDatos);
+      el.addEventListener("change", guardarDatos);
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    cargarDatosIniciales();
+    registrarOffline();
+    if (!esContextoSeguro()) {
+      document.getElementById("gpsNote").style.display = "block";
+    }
+  });
+</script>
+</body>
+</html>
